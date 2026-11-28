@@ -100,9 +100,9 @@ footer{border-top:1px solid #d0cdd3;margin:28px 0;padding-top:14px;font-size:12p
     </label>
     <label>Schools filter
       <select id="schoolFilter">
-        <option value="good" selected>Good+ (grammar area or Att8 ≥ 51)</option>
+        <option value="good">Good+ (grammar area or Att8 ≥ 51)</option>
         <option value="elite">Elite &amp; Grammar Only (Grammar or Att8 ≥ 55)</option>
-        <option value="all">All Schools</option>
+        <option value="all" selected>All Schools</option>
       </select>
     </label>
     <label>Commute access
@@ -111,15 +111,15 @@ footer{border-top:1px solid #d0cdd3;margin:28px 0;padding-top:14px;font-size:12p
       </select>
     </label>
     <label>Max door-to-door (min)
-      <input id="cap" type="number" min="30" max="120" step="5" value="90">
+      <input id="cap" type="number" min="30" max="120" step="5" value="100">
     </label>
     <label>Max house price (£)
-      <input id="budget" type="number" min="200000" max="3000000" step="25000" value="650000">
+      <input id="budget" type="number" min="200000" max="3000000" step="25000" value="700000">
     </label>
     <label>Find place / borough
       <input id="search" type="search" placeholder="Linslade, Fleet, Upminster...">
     </label>
-    <label class="check"><input id="noLondon" type="checkbox">Outside Greater London only</label>
+    <label class="check"><input id="noLondon" type="checkbox" checked>Outside Greater London only</label>
     <label class="check"><input id="dimNonQual" type="checkbox">Dim non-qualifying LSOAs</label>
     <label class="check"><input id="showStops" type="checkbox" checked>Rail stations</label>
     <label class="check"><input id="showSchools" type="checkbox">Top 2025/26 Schools</label>
@@ -146,9 +146,10 @@ footer{border-top:1px solid #d0cdd3;margin:28px 0;padding-top:14px;font-size:12p
   </div>
 
   <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:26px">
-    <h2>Qualifying Green Neighbourhoods (Best Cell per Place)</h2>
+    <h2>Qualifying places, ranked as on the landing page</h2>
     <span class="muted">Click any column header to sort · Click a place name to zoom</span>
   </div>
+  <p class="muted" style="font-size:13px;max-width:900px">Rank is the landing-page rank: commute, price, green land and school weighted equally, using both offices. The ★ marks a different test: no other qualifying area is both cheaper and quicker on the single commute shown. <a href="../index.html">Back to the overview</a>.</p>
   <div class="tablewrap">
     <table>
       <thead><tr id="head"></tr></thead>
@@ -201,7 +202,7 @@ function cellColor(d, mode){
 
 let map, polyLayer, starLayer, stopsLayer, schoolsLayer, selectedLayer;
 let pool = [], qualSet = new Set(), frontierSet = new Set(), places = [], visible = [], selected = null;
-let sortKey = 'price', ascending = true;
+let sortKey = 'hh_rank', ascending = true;
 
 function initMap(){
   const canvasRenderer = L.canvas({padding: 0.5});
@@ -369,7 +370,7 @@ function update(){
     const key = d.place_name + '||' + d.lad;
     const isF = frontierSet.has(d.LSOA21CD);
     const prev = byPlace.get(key);
-    const score = (isF ? -1e6 : 0) + d._price / 10000 + d._comm * 4;
+    const score = (d.hh_best ? -1e7 : 0) + (isF ? -1e6 : 0) + d._price / 10000 + d._comm * 4;
     if(!prev || score < prev._score){
       byPlace.set(key, {...d, _score: score, _frontier: isF, _count: (prev ? prev._count + 1 : 1)});
     } else {
@@ -563,6 +564,7 @@ function drawProfile(){
 }
 
 const COLS = [
+  ['hh_rank', 'Rank'],
   ['_frontier', '★'],
   ['place_name', 'Place'],
   ['area', 'District, county'],
@@ -572,6 +574,7 @@ const COLS = [
   ['det_med', 'Detached'],
   ['semi_med', 'Semi'],
   ['_comm', 'Door Min'],
+  ['weekly_h', 'Weekly h (both)'],
   ['green', 'Green %'],
   ['best_comp_att8', 'Comp Att8'],
   ['school_tier', 'Schools']
@@ -587,6 +590,7 @@ function drawTable(){
   $('rows').innerHTML = rows.map(d => {
     const isSel = selected && selected.place_name === d.place_name && selected.lad === d.lad;
     return `<tr class="${isSel ? 'selected' : ''}">` + COLS.map(([k]) => {
+      if(k === 'hh_rank') return `<td><b>${d.hh_rank ?? '—'}</b></td>`;
       if(k === '_frontier') return `<td>${d._frontier ? '★' : ''}</td>`;
       if(k === 'place_name') return `<td><button data-c="${d.LSOA21CD}">${esc(d.place_name)}</button></td>`;
       if(k === 'imd_decile') return `<td><span class="dec-pill" style="background:${IMD_COLORS[d.imd_decile]}">${d.imd_decile}</span></td>`;
@@ -622,10 +626,10 @@ $('head').querySelectorAll('th').forEach(th => {
 });
 $('reset').onclick = () => {
   $('layerMode').value='imd'; $('propType').value='det_med'; $('screen').value='balanced';
-  $('schoolFilter').value='good'; $('accessMode').value='walk'; $('cap').value=90; $('noLondon').checked=false;
-  $('budget').value=650000; $('search').value=''; $('dimNonQual').checked=false;
+  $('schoolFilter').value='all'; $('accessMode').value='walk'; $('cap').value=100; $('noLondon').checked=true;
+  $('budget').value=700000; $('search').value=''; $('dimNonQual').checked=false;
   $('showStops').checked=true; $('showSchools').checked=false;
-  selected = null; sortKey = 'price'; ascending = true;
+  selected = null; sortKey = 'hh_rank'; ascending = true;
   map.setView([51.55, -0.3], 9);
   update();
 };
