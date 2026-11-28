@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>London Green Bit Explorer</title>
+<link rel="stylesheet" href="assets/leaflet.css">
+<style>
+:root{font-family:Inter,"ABC Diatype",system-ui,-apple-system,sans-serif;color:#1f2124;background:#f6f5f2;font-size:14px}
+*{box-sizing:border-box}body{margin:0}
+header,main{max-width:1680px;margin:auto;padding:20px 30px}
+header{padding-bottom:6px}
+.eyebrow{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:#5d6469;font-weight:600}
+h1{font-size:36px;font-weight:600;letter-spacing:-1px;margin:8px 0 8px}
+h2{font-size:21px;font-weight:600;margin:0 0 12px}
+h3{font-size:16px;font-weight:600;margin:16px 0 6px}
+p{line-height:1.55;margin:8px 0}
+.muted{color:#62686e}
+.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap;padding:15px 0;border-block:1px solid #d0cdd3;margin:16px 0 12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:500;color:#3c4045}
+label.check{flex-direction:row;align-items:center;gap:6px;padding-bottom:8px;cursor:pointer}
+input,select,button{font:inherit}
+select,input[type=number],input[type=search]{padding:7px 9px;border:1px solid #b5b2b9;background:#fff;border-radius:3px}
+input[type=number]{width:92px}
+input[type=search]{width:220px}
+button,.button{padding:7px 12px;border:1px solid #bcb8c2;background:#fff;color:#222;cursor:pointer;border-radius:3px;text-decoration:none;display:inline-block;font-weight:500}
+button:hover,.button:hover{background:#eeecf2}
+.button.primary{background:#1b5e3a;border-color:#1b5e3a;color:#fff}
+.button.primary:hover{background:#144a2d}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:20px;align-items:start}
+.mapplot{min-width:0}
+#map{height:580px;border:1px solid #c6c3cb;background:#e8ecef;border-radius:3px}
+.panel{background:#fff;padding:20px;border:1px solid #dcd9df;border-radius:3px}
+#profile{position:sticky;top:14px;max-height:1120px;overflow-y:auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px solid #e2e0e5;padding:14px 0;margin:14px 0}
+.stats b{display:block;font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+.stats small{color:#63696f;font-size:11.5px}
+.badge{display:inline-block;padding:3px 8px;margin:3px 4px 3px 0;font-size:11px;font-weight:600;border-radius:3px;background:#e7f3ec;color:#145232}
+.badge.warn{background:#fdf0d5;color:#8a5300}
+.badge.gram{background:#ede7f6;color:#4a237a}
+.badge.star{background:#1f2124;color:#fff}
+.legend-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12px;margin:10px 0 4px;color:#4a4f55}
+.swatch-row{display:inline-flex;align-items:center;gap:2px}
+.swatch{width:15px;height:12px;display:inline-block;border:1px solid rgba(0,0,0,0.12)}
+.plot{margin-top:18px;background:#fff;border:1px solid #dcd9df;padding:18px;border-radius:3px}
+#chart{display:block;width:100%;height:auto;overflow:visible}
+#chart text{pointer-events:none}
+.plotbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+#hover{position:fixed;z-index:10000;pointer-events:none;background:#1d2024;color:#fff;max-width:320px;padding:10px 12px;font-size:12px;line-height:1.5;border-radius:4px;display:none;box-shadow:0 4px 14px rgba(0,0,0,0.25)}
+.pareto-star{display:block;font:24px/24px system-ui;color:#111;text-shadow:0 0 4px #fff,1px 1px 2px #fff,-1px -1px 2px #fff;cursor:pointer}
+.school-pin{display:block;font:12px/16px Inter,system-ui;background:#3a1f6d;color:#fff;padding:1px 5px;border-radius:3px;white-space:nowrap;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.school-pin.comp{background:#0b5d5e}
+.manc-pin{display:inline-block;background:#111;color:#fff;font:600 11px Inter,system-ui;padding:3px 7px;border-radius:2px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.tablewrap{overflow-x:auto;margin-top:16px;background:#fff;border:1px solid #dcd9df;padding:8px 14px;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid #e6e4e9;white-space:nowrap;text-align:right}
+th{cursor:pointer;background:#faf9fb;position:sticky;top:0;font-weight:600;color:#34383d}
+th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
+td button{padding:0;background:none;border:0;color:#145232;font-weight:600;text-align:left}
+td button:hover{text-decoration:underline;background:none}
+tr.selected{background:#e7f3ec}
+.dec-pill{display:inline-block;min-width:22px;text-align:center;padding:1px 5px;border-radius:3px;color:#fff;font-weight:700;font-size:11px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:12.5px;margin:8px 0}
+.kv span:nth-child(odd){color:#555a60}
+.kv span:nth-child(even){font-weight:600;text-align:right}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+footer{border-top:1px solid #d0cdd3;margin:28px 0;padding-top:14px;font-size:12px;line-height:1.65;color:#555a60}
+@media(max-width:1150px){.workspace{grid-template-columns:1fr}#profile{position:static;max-height:none}#map{height:480px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">London &amp; Home Counties · 28 November 2026 · IoD 2025 + PPD 2025–2026 + TfL Journey Planner + DfE KS4 2025/26</div>
+  <h1>Find the Green Bit within reach of the Westminster office.</h1>
+  <p>9,027 LSOAs within 120 minutes door-to-door of the Westminster office, coloured by <b>English Indices of Deprivation 2025</b> (red = decile 1 most deprived, dark green = decile 10 least deprived). Joined to 178,731 freehold Land Registry sales (2025-01-01 to 2026-10-30), TfL door-to-door journey times arriving 09:00 on a Tuesday, a 2 km surrounding-ring check and 2025/26 DfE GCSE results. This is the Manchester method applied to London. Click any polygon, Pareto star or table row to see the full record.</p>
+  <div class="controls">
+    <label>Map colour layer
+      <select id="layerMode">
+        <option value="imd" selected>IoD 2025 Overall IMD Decile (Green Bit)</option>
+        <option value="crime">IoD 2025 Crime Safety Decile</option>
+        <option value="cyp">IoD 2025 Children &amp; Young People Edu</option>
+        <option value="det">Freehold Detached Price (£)</option>
+        <option value="semi">Freehold Semi-Detached Price (£)</option>
+        <option value="green">Green land near homes (%)</option>
+      </select>
+    </label>
+    <label>Property type
+      <select id="propType">
+        <option value="det_med" selected>Freehold Detached</option>
+        <option value="semi_med">Freehold Semi-Detached</option>
+      </select>
+    </label>
+    <label>Quality &amp; 2 km ring screen
+      <select id="screen">
+        <option value="balanced" selected>Balanced Green Ring (IMD≥9, Ring dep≤20%)</option>
+        <option value="strict">Strict Low-Crime Ring (Crime≤35%, dep≤15%)</option>
+        <option value="local">Local Green Pockets (IMD≥9, ring advisory)</option>
+        <option value="broad">Broad Green (IMD≥8, urban suburbs)</option>
+      </select>
+    </label>
+    <label>Schools filter
+      <select id="schoolFilter">
+        <option value="good" selected>Good+ (grammar area or Att8 ≥ 51)</option>
+        <option value="elite">Elite &amp; Grammar Only (Grammar or Att8 ≥ 55)</option>
+        <option value="all">All Schools</option>
+      </select>
+    </label>
+    <label>Commute access
+      <select id="accessMode">
+        <option value="walk" selected>TfL door-to-door (walk, bus, rail, Tube)</option>
+      </select>
+    </label>
+    <label>Max door-to-door (min)
+      <input id="cap" type="number" min="30" max="120" step="5" value="90">
+    </label>
+    <label>Max house price (£)
+      <input id="budget" type="number" min="200000" max="3000000" step="25000" value="650000">
+    </label>
+    <label>Find place / borough
+      <input id="search" type="search" placeholder="Linslade, Fleet, Upminster...">
+    </label>
+    <label class="check"><input id="noLondon" type="checkbox">Outside Greater London only</label>
+    <label class="check"><input id="dimNonQual" type="checkbox">Dim non-qualifying LSOAs</label>
+    <label class="check"><input id="showStops" type="checkbox" checked>Rail stations</label>
+    <label class="check"><input id="showSchools" type="checkbox">Top 2025/26 Schools</label>
+    <button id="reset">Reset</button>
+    <button id="export">Export CSV</button>
+  </div>
+  <p id="summary" style="font-size:15px;font-weight:500"></p>
+</header>
+<main>
+  <div class="workspace">
+    <section class="mapplot">
+      <div id="map" aria-label="London IoD 2025 choropleth and Pareto map"></div>
+      <div class="legend-bar" id="mapLegend"></div>
+      <div class="plot">
+        <div class="plotbar">
+          <h2>Pareto Frontier: House Price vs Door-to-Door Commute</h2>
+          <span class="muted" id="paretoSummary"></span>
+        </div>
+        <svg id="chart" viewBox="0 0 840 430" role="img" aria-label="Price versus door-to-door commute Pareto frontier"></svg>
+        <p class="muted" style="font-size:12px">Lower-left is cheaper and faster. Black stars/dots are Pareto-optimal (no other qualifying LSOA is both cheaper and faster). Purple marks a DfE highly selective (grammar) area. Dashed red line shows the median of the earlier shortlist (Linslade, Ladygrove, Flitwick, Hitchin Walsworth, Fleet) for the selected property type.</p>
+      </div>
+    </section>
+    <aside id="profile" class="panel" aria-live="polite"></aside>
+  </div>
+
+  <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:26px">
+    <h2>Qualifying Green Neighbourhoods (Best Cell per Place)</h2>
+    <span class="muted">Click any column header to sort · Click a place name to zoom</span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr id="head"></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <b>Sources and method:</b> English Indices of Deprivation 2025 (MHCLG File 7, 33,755 English LSOAs). ONS LSOA 2021 boundaries and population-weighted centroids. HM Land Registry Price Paid Data, category A freehold sales 2025-01-01 to 2026-10-30 (n = 178,731); LSOA median if 5 or more sales, else MSOA median if 8 or more, else blank. TfL Journey Planner door-to-door to the Westminster office, arriving 09:00 on a Tuesday (April 2026 cache, November 2026 runs where available); this includes local buses, so it is not limited to walking access. 2 km ring: all LSOA centroids within 2 km, median IMD decile, population share in deciles 1 to 4, median crime percentile. DfE KS4 provisional performance tables 2025/26 for all mainstream state schools, located through the GIAS register; best mixed open comprehensive in the same education authority within 3.5 km (London) or 5.5 km (counties). Faith and single-sex schools are shown separately. Green land: Living England habitat cover within 300 m of homes (Garrett et al., 2025). Works offline.
+  </footer>
+</main>
+<div id="hover"></div>
+<script src="assets/leaflet.js"></script>
+<script src="assets/regional-basemap.js"></script>
+<script src="assets/london-lsoas.js"></script>
+<script src="assets/london-data.js"></script>
+<script>
+const DATA = window.LONDON_DATA || [];
+const STOPS = window.LONDON_STOPS || [];
+const SCHOOLS = window.LONDON_SCHOOLS || [];
+const BENCH = window.BENCHMARKS || {};
+const BY_CODE = new Map(DATA.map(d => [d.LSOA21CD, d]));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => v == null ? '—' : '£' + Math.round(v).toLocaleString('en-GB');
+const mins = v => v == null ? '—' : Math.round(v) + ' min';
+
+// Classic fryford/imdmap 10-step red -> amber -> yellow -> green palette (1=most deprived, 10=least deprived)
+const IMD_COLORS = {
+  1:'#a50026', 2:'#d73027', 3:'#f46d43', 4:'#fdae61', 5:'#fee08b',
+  6:'#d9ef8b', 7:'#a6d96a', 8:'#66bd63', 9:'#1a9850', 10:'#006837'
+};
+function priceColor(v, isDet){
+  if(v == null) return '#d8d8dc';
+  const breaks = isDet ? [400000,500000,600000,700000,850000,1100000] : [300000,375000,450000,550000,700000,900000];
+  const cols = ['#1a9850','#66bd63','#a6d96a','#fee08b','#fdae61','#f46d43','#b2182b'];
+  for(let i=0;i<breaks.length;i++) if(v <= breaks[i]) return cols[i];
+  return cols[cols.length-1];
+}
+function cellColor(d, mode){
+  if(!d) return '#ddd';
+  if(mode==='imd') return IMD_COLORS[d.imd_decile] || '#ccc';
+  if(mode==='crime') return IMD_COLORS[d.crime_decile] || '#ccc';
+  if(mode==='cyp') return IMD_COLORS[d.cyp_decile] || '#ccc';
+  if(mode==='det') return priceColor(d.det_med, true);
+  if(mode==='semi') return priceColor(d.semi_med, false);
+  if(mode==='green') return d.green == null ? '#d8d8dc' : IMD_COLORS[Math.max(1, Math.min(10, Math.ceil(d.green / 10)))];
+  return '#ccc';
+}
+
+let map, polyLayer, starLayer, stopsLayer, schoolsLayer, selectedLayer;
+let pool = [], qualSet = new Set(), frontierSet = new Set(), places = [], visible = [], selected = null;
+let sortKey = 'price', ascending = true;
+
+function initMap(){
+  const canvasRenderer = L.canvas({padding: 0.5});
+  map = L.map('map', {preferCanvas:true, minZoom:8, maxZoom:15, zoomControl:true}).setView([51.55, -0.3], 9);
+  if(window.REGIONAL_BASEMAP){
+    L.geoJSON(window.REGIONAL_BASEMAP.roads, {interactive:false, renderer:canvasRenderer, style:{color:'#8c8880',weight:1.2,opacity:0.45}}).addTo(map);
+  }
+  polyLayer = L.geoJSON(window.LONDON_LSOAS, {
+    renderer: canvasRenderer,
+    style: f => styleFeature(f.properties.c),
+    onEachFeature: (f, layer) => {
+      const d = BY_CODE.get(f.properties.c);
+      if(!d) return;
+      layer.on('click', () => selectCell(d, false));
+      layer.on('mouseover', e => {
+        const pCol = $('propType').value;
+        const pVal = d[pCol];
+        const tVal = getCommute(d);
+        $('hover').innerHTML = `<b>${esc(d.place_name)}</b> (${esc(d.area)})<br>`+
+          `LSOA ${esc(d.LSOA21CD)} · <b>IMD Decile ${d.imd_decile}/10</b> · Crime pct ${d.crime_pct}<br>`+
+          `2 km Ring: IMD ${d.ring_imd_med} · Deprived ${d.ring_deprived_pct}% · Crime ${d.ring_crime_pct}<br>`+
+          `Detached: <b>${money(d.det_med)}</b> · Semi: <b>${money(d.semi_med)}</b><br>`+
+          `Westminster office: <b>${mins(tVal)}</b> door-to-door · Green ${d.green ?? '—'}%<br>`+
+          `Schools: ${esc(d.school_tier)} · ${esc(d.best_comp_name)} (${d.best_comp_att8})`;
+        $('hover').style.display = 'block';
+        $('hover').style.left = Math.min(window.innerWidth - 335, e.originalEvent.clientX + 14) + 'px';
+        $('hover').style.top = Math.max(8, e.originalEvent.clientY - 105) + 'px';
+      });
+      layer.on('mousemove', e => {
+        $('hover').style.left = Math.min(window.innerWidth - 335, e.originalEvent.clientX + 14) + 'px';
+        $('hover').style.top = Math.max(8, e.originalEvent.clientY - 105) + 'px';
+      });
+      layer.on('mouseout', () => { $('hover').style.display = 'none'; });
+    }
+  }).addTo(map);
+
+  // the Westminster office anchor
+  L.marker([51.4959, -0.1298], {
+    interactive:false,
+    icon:L.divIcon({className:'', html:'<span class="manc-pin">the Westminster office</span>', iconSize:[125,20], iconAnchor:[62,10]})
+  }).addTo(map);
+
+  stopsLayer = L.layerGroup().addTo(map);
+  schoolsLayer = L.layerGroup();
+  selectedLayer = L.layerGroup().addTo(map);
+  starLayer = L.layerGroup().addTo(map);
+  drawStaticOverlays();
+  L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
+}
+
+function drawStaticOverlays(){
+  stopsLayer.clearLayers();
+  for(const s of STOPS){
+    const isMetro = s.m === 'Metrolink';
+    const mk = L.circleMarker([s.lat, s.lon], {
+      radius: isMetro ? 3.5 : 4.5,
+      color: isMetro ? '#9e7000' : '#1b3b6f',
+      fillColor: isMetro ? '#ffd000' : '#3a7bd5',
+      fillOpacity: 0.9, weight: 1.2
+    });
+    mk.bindTooltip(`<b>${esc(s.n)}</b>`);
+    mk.addTo(stopsLayer);
+  }
+  schoolsLayer.clearLayers();
+  for(const sc of SCHOOLS){
+    const mk = L.marker([sc.lat, sc.lon], {
+      icon: L.divIcon({
+        className:'',
+        html:`<span class="school-pin ${sc.sel ? '' : 'comp'}">${sc.sel ? '★ ' : ''}${esc(sc.n.replace(' School','').replace(' Academy','').slice(0,22))} (${sc.a8})</span>`,
+        iconSize:[160,18], iconAnchor:[80,9]
+      })
+    });
+    mk.bindTooltip(`<b>${esc(sc.n)}</b> (${esc(sc.la)})<br>${sc.sel ? 'Selective Grammar' : 'Open Comprehensive'} · 2025/26 Att8: <b>${sc.a8}</b> · Grade 5+ En/Ma: ${sc.em5}%`);
+    mk.addTo(schoolsLayer);
+  }
+}
+
+function getCommute(d){
+  return d.walk_door_min;
+}
+
+function passesScreen(d){
+  const scr = $('screen').value;
+  if(scr === 'strict') return d.imd_decile >= 9 && d.crime_pct <= 35 && d.ring_imd_med >= 7 && d.ring_deprived_pct <= 15 && d.ring_crime_pct <= 45;
+  if(scr === 'balanced') return d.imd_decile >= 9 && d.crime_pct <= 45 && d.ring_imd_med >= 7 && d.ring_deprived_pct <= 20 && d.ring_crime_pct <= 50;
+  if(scr === 'local') return d.imd_decile >= 9 && d.crime_pct <= 45;
+  return d.imd_decile >= 8 && d.crime_pct <= 55;
+}
+
+function passesSchools(d){
+  const sf = $('schoolFilter').value;
+  if(sf === 'all') return true;
+  if(sf === 'elite') return d.school_tier === 'Tier 1 (Grammar area)' || d.school_tier === 'Tier 1 (Elite Comp)';
+  return d.school_tier !== 'Tier 3 (Solid Comp)' && d.school_tier !== 'Tier 4 (Below Avg)';
+}
+
+function styleFeature(code){
+  const d = BY_CODE.get(code);
+  const mode = $('layerMode').value;
+  const dim = $('dimNonQual').checked;
+  const isQual = qualSet.has(code);
+  const isFront = frontierSet.has(code);
+  const isSel = selected && selected.LSOA21CD === code;
+  return {
+    fillColor: cellColor(d, mode),
+    fillOpacity: isSel ? 0.92 : (dim ? (isQual ? 0.82 : 0.14) : 0.68),
+    color: isSel ? '#111111' : (isFront ? '#111111' : (isQual ? '#0d3b22' : '#ffffff')),
+    weight: isSel ? 3 : (isFront ? 2 : (isQual ? 1.1 : 0.35)),
+    opacity: isSel || isFront || isQual ? 0.95 : 0.45
+  };
+}
+
+function computePareto(rows, pCol){
+  const fset = new Set();
+  for(const d of rows){
+    const dominated = rows.some(o =>
+      o[pCol] <= d[pCol] && o._comm <= d._comm && (o[pCol] < d[pCol] || o._comm < d._comm)
+    );
+    if(!dominated) fset.add(d.LSOA21CD);
+  }
+  return fset;
+}
+
+function updateLegend(){
+  const mode = $('layerMode').value;
+  let html = '';
+  if(mode === 'imd' || mode === 'crime' || mode === 'cyp'){
+    const lbl = mode==='imd' ? 'IoD 2025 Decile (1 Deprived → 10 Green)' : (mode==='crime' ? 'Crime Safety Decile (1 High Crime → 10 Safest)' : 'Children & Young People Edu Decile (1 → 10)');
+    html = `<span><b>${lbl}:</b></span><span class="swatch-row">1 `;
+    for(let i=1;i<=10;i++) html += `<span class="swatch" style="background:${IMD_COLORS[i]}" title="Decile ${i}"></span>`;
+    html += ` 10</span>`;
+  } else {
+    const lbl = mode==='det' ? 'Detached Median (£400k → £1.1m+)' : (mode==='semi' ? 'Semi Median (£300k → £900k+)' : 'Green land near homes (0% → 100%)');
+    const cols = ['#1a9850','#66bd63','#a6d96a','#fee08b','#fdae61','#f46d43','#b2182b'];
+    html = `<span><b>${lbl}:</b></span><span class="swatch-row">Cheaper `;
+    for(const c of cols) html += `<span class="swatch" style="background:${c}"></span>`;
+    html += ` Dearer</span>`;
+  }
+  html += `<span><b>★</b> Pareto-optimal cell</span><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a7bd5;border:1px solid #1b3b6f"></span> National Rail</span>`;
+  $('mapLegend').innerHTML = html;
+}
+
+function update(){
+  const pCol = $('propType').value;
+  const cap = +$('cap').value;
+  const budget = +$('budget').value;
+  const term = $('search').value.trim().toLowerCase();
+
+  pool = [];
+  for(const d of DATA){
+    const comm = getCommute(d);
+    const price = d[pCol];
+    if(comm != null && comm <= cap && price != null && price <= budget && passesScreen(d) && passesSchools(d) && !($('noLondon').checked && d.london)){
+      d._comm = comm;
+      d._price = price;
+      pool.push(d);
+    }
+  }
+  qualSet = new Set(pool.map(d => d.LSOA21CD));
+  frontierSet = computePareto(pool, pCol);
+
+  // Best representative cell per place (prefer frontier cell, else lowest price+commute score)
+  const byPlace = new Map();
+  for(const d of pool){
+    const key = d.place_name + '||' + d.lad;
+    const isF = frontierSet.has(d.LSOA21CD);
+    const prev = byPlace.get(key);
+    const score = (isF ? -1e6 : 0) + d._price / 10000 + d._comm * 4;
+    if(!prev || score < prev._score){
+      byPlace.set(key, {...d, _score: score, _frontier: isF, _count: (prev ? prev._count + 1 : 1)});
+    } else {
+      prev._count += 1;
+      if(isF) prev._frontier = true;
+    }
+  }
+  places = Array.from(byPlace.values());
+  visible = term ? places.filter(d => (d.place_name + ' ' + d.area + ' ' + d.walk_stop + ' ' + d.best_comp_name).toLowerCase().includes(term)) : places;
+
+  const propLabel = pCol === 'det_med' ? 'Freehold Detached' : 'Freehold Semi-Detached';
+  $('summary').textContent = `${places.length} qualifying green places (${pool.length} LSOA cells) · ${frontierSet.size} Pareto-optimal cells · ${propLabel} ≤ ${money(budget)} · ≤ ${cap} min door-to-door`;
+
+  if(!selected){
+    selected = pool.find(d => frontierSet.has(d.LSOA21CD)) || pool[0] || DATA[0];
+  }
+
+  polyLayer.setStyle(f => styleFeature(f.properties.c));
+  drawStars();
+  updateOverlays();
+  updateLegend();
+  drawChart();
+  drawTable();
+  drawProfile();
+}
+
+function drawStars(){
+  starLayer.clearLayers();
+  for(const d of pool){
+    if(!frontierSet.has(d.LSOA21CD)) continue;
+    const mk = L.marker([d.LAT, d.LONG], {
+      icon: L.divIcon({className:'', html:'<span class="pareto-star">★</span>', iconSize:[24,24], iconAnchor:[12,12]})
+    });
+    mk.bindTooltip(`<b>★ PARETO: ${esc(d.place_name)}</b> (${esc(d.area)})<br>${money(d._price)} · ${mins(d._comm)} door-to-door<br>IMD ${d.imd_decile}/10 · ${esc(d.school_tier)}`);
+    mk.on('click', () => selectCell(d, false));
+    mk.addTo(starLayer);
+  }
+}
+
+function updateOverlays(){
+  if($('showStops').checked){ if(!map.hasLayer(stopsLayer)) map.addLayer(stopsLayer); }
+  else { if(map.hasLayer(stopsLayer)) map.removeLayer(stopsLayer); }
+  if($('showSchools').checked){ if(!map.hasLayer(schoolsLayer)) map.addLayer(schoolsLayer); }
+  else { if(map.hasLayer(schoolsLayer)) map.removeLayer(schoolsLayer); }
+}
+
+function selectCell(d, pan){
+  selected = d;
+  polyLayer.setStyle(f => styleFeature(f.properties.c));
+  selectedLayer.clearLayers();
+  L.circleMarker([d.LAT, d.LONG], {radius:7, color:'#111', fillColor:'#ff4d4f', fillOpacity:1, weight:2, interactive:false}).addTo(selectedLayer);
+  if(pan) map.setView([d.LAT, d.LONG], Math.max(map.getZoom(), 12));
+  drawChart();
+  drawTable();
+  drawProfile();
+}
+
+function drawChart(){
+  const svg = $('chart');
+  const pCol = $('propType').value;
+  const W = 840, H = 430, pad = {l:72, r:26, t:22, b:52};
+  if(!pool.length){ svg.innerHTML = '<text x="420" y="210" text-anchor="middle" fill="#666">No qualifying LSOAs under current filters — widen commute cap, budget, or ring screen.</text>'; $('paretoSummary').textContent = '0 qualifying cells'; return; }
+
+  const xs = pool.map(d => d._comm);
+  const ys = pool.map(d => d._price / 1000);
+  const benchK = (pCol === 'det_med' ? BENCH.core_det : BENCH.core_semi) / 1000;
+  const xmin = Math.max(15, Math.floor(Math.min(...xs) / 5) * 5 - 2);
+  const xmax = Math.ceil(Math.max(...xs) / 5) * 5 + 2;
+  const ymin = Math.max(100, Math.floor(Math.min(...ys) / 50) * 50 - 25);
+  const ymax = Math.ceil(Math.max(...ys, Math.min(benchK + 40, (+$('budget').value)/1000 + 30)) / 50) * 50 + 25;
+
+  const X = v => pad.l + (v - xmin) / (xmax - xmin) * (W - pad.l - pad.r);
+  const Y = v => H - pad.b - (v - ymin) / (ymax - ymin) * (H - pad.t - pad.b);
+
+  let s = '';
+  for(let i=0;i<=5;i++){
+    const yv = ymin + (ymax - ymin) * i / 5;
+    const xv = xmin + (xmax - xmin) * i / 5;
+    s += `<line x1="${pad.l}" y1="${Y(yv)}" x2="${W-pad.r}" y2="${Y(yv)}" stroke="#eceaf0"/>`;
+    s += `<text x="${pad.l-10}" y="${Y(yv)+4}" text-anchor="end" font-size="11" fill="#666">£${Math.round(yv)}k</text>`;
+    s += `<line x1="${X(xv)}" y1="${pad.t}" x2="${X(xv)}" y2="${H-pad.b}" stroke="#f3f2f6"/>`;
+    s += `<text x="${X(xv)}" y="${H-pad.b+18}" text-anchor="middle" font-size="11" fill="#666">${Math.round(xv)}m</text>`;
+  }
+  s += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#666"/>`;
+  s += `<line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#666"/>`;
+  s += `<text x="${(pad.l+W-pad.r)/2}" y="${H-10}" text-anchor="middle" font-size="12" font-weight="500">Door-to-door to the Westminster office, arrive 09:00 (minutes)</text>`;
+  s += `<text x="18" y="${(pad.t+H-pad.b)/2}" transform="rotate(-90 18 ${(pad.t+H-pad.b)/2})" text-anchor="middle" font-size="12" font-weight="500">${pCol==='det_med'?'Freehold Detached':'Freehold Semi-Detached'} Median (£000)</text>`;
+
+  // Core-towns benchmark reference line if in Y range
+  if(benchK >= ymin && benchK <= ymax){
+    s += `<line x1="${pad.l}" y1="${Y(benchK)}" x2="${W-pad.r}" y2="${Y(benchK)}" stroke="#c0392b" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+    s += `<text x="${W-pad.r-4}" y="${Y(benchK)-5}" text-anchor="end" font-size="11" fill="#c0392b" font-weight="600">Core towns median (£${Math.round(benchK)}k)</text>`;
+  }
+
+  // Pareto frontier staircase
+  const fCells = pool.filter(d => frontierSet.has(d.LSOA21CD)).sort((a,b) => a._comm - b._comm);
+  if(fCells.length){
+    let path = `M${X(fCells[0]._comm)},${Y(fCells[0]._price/1000)}`;
+    for(let i=1;i<fCells.length;i++) path += ` H${X(fCells[i]._comm)} V${Y(fCells[i]._price/1000)}`;
+    s += `<path d="${path}" fill="none" stroke="#111" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+  }
+
+  const ordered = [...pool].sort((a,b) => (frontierSet.has(a.LSOA21CD) ? 1 : 0) - (frontierSet.has(b.LSOA21CD) ? 1 : 0));
+  for(const d of ordered){
+    const isF = frontierSet.has(d.LSOA21CD);
+    const isS = selected && selected.LSOA21CD === d.LSOA21CD;
+    const fill = isS ? '#e53935' : (isF ? '#111111' : (d.grammar_area ? '#7e57c2' : '#2e8b57'));
+    const r = isS ? 7 : (isF ? 5.5 : 4);
+    s += `<circle class="pt" data-c="${d.LSOA21CD}" cx="${X(d._comm)}" cy="${Y(d._price/1000)}" r="${r}" fill="${fill}" fill-opacity="${isS||isF?1:0.75}" stroke="${d.grammar_area?'#311b92':'#fff'}" stroke-width="${isS?2:1}" style="cursor:pointer"/>`;
+    if(isF){
+      const lx = Math.min(W - 140, X(d._comm) + 8);
+      const ly = Math.max(24, Y(d._price/1000) - 7);
+      s += `<text x="${lx}" y="${ly}" font-size="11" font-weight="600" fill="#111">${esc(d.place_name)} (£${Math.round(d._price/1000)}k)</text>`;
+    }
+  }
+  svg.innerHTML = s;
+  $('paretoSummary').textContent = `${fCells.length} Pareto-optimal cells out of ${pool.length} qualifying`;
+
+  svg.querySelectorAll('.pt').forEach(el => {
+    const d = BY_CODE.get(el.dataset.c);
+    el.onclick = () => selectCell(d, true);
+    el.onmouseenter = e => {
+      $('hover').innerHTML = `<b>${frontierSet.has(d.LSOA21CD)?'★ ':''}${esc(d.place_name)}</b> (${esc(d.area)})<br>`+
+        `${money(d._price)} · <b>${mins(d._comm)}</b> door-to-door<br>`+
+        `IMD ${d.imd_decile}/10 · Local crime ${d.crime_pct} · Ring dep ${d.ring_deprived_pct}%<br>`+
+        `${esc(d.school_tier)} · ${esc(d.best_comp_name)} (Att8 ${d.best_comp_att8})`;
+      $('hover').style.display = 'block';
+      $('hover').style.left = Math.min(window.innerWidth - 335, e.clientX + 14) + 'px';
+      $('hover').style.top = Math.max(8, e.clientY - 95) + 'px';
+    };
+    el.onmouseleave = () => { $('hover').style.display = 'none'; };
+  });
+}
+
+function drawProfile(){
+  const d = selected;
+  if(!d){ $('profile').innerHTML = '<h2>Select an LSOA</h2>'; return; }
+  const isF = frontierSet.has(d.LSOA21CD);
+  const isQ = qualSet.has(d.LSOA21CD);
+  const detSave = d.det_med != null ? BENCH.core_det - d.det_med : null;
+  const gmaps = `https://www.google.com/maps/search/?api=1&query=${d.LAT},${d.LONG}`;
+  const sv = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${d.LAT},${d.LONG}`;
+  const decBadge = v => `<span class="dec-pill" style="background:${IMD_COLORS[v]||'#777'}">${v}/10</span>`;
+
+  $('profile').innerHTML = `
+    <div class="eyebrow">${esc(d.area)} · ${esc(d.LSOA21CD)} · ${d.dist_km} km from the Westminster office</div>
+    <h2 style="margin-top:6px">${esc(d.place_name)}</h2>
+    <div>
+      ${isF ? '<span class="badge star">★ Pareto Frontier</span>' : ''}
+      ${isQ ? '<span class="badge">Passes Active Screen</span>' : '<span class="badge warn">Outside Active Filter</span>'}
+      ${d.grammar_area ? '<span class="badge gram">Grammar area (' + esc(d.edu_la) + ')</span>' : ''}
+    </div>
+    <div class="stats">
+      <div><b>${money(d.det_med)}</b><small>Freehold detached (${d.det_n} sales, ${d.det_grain})</small></div>
+      <div><b>${money(d.semi_med)}</b><small>Freehold semi (${d.semi_n} sales, ${d.semi_grain})</small></div>
+      <div><b>${mins(d.walk_door_min)}</b><small>TfL door-to-door to Westminster office</small></div>
+      <div><b>${detSave != null ? (detSave >= 0 ? '−' + money(detSave) : '+' + money(-detSave)) : '—'}</b><small>Detached vs core-towns median</small></div>
+    </div>
+    <h3>IoD 2025 &amp; 2 km Ring Test</h3>
+    <div class="kv">
+      <span>Overall IoD 2025 Decile</span><span>${decBadge(d.imd_decile)} (Rank ${d.imd_rank?.toLocaleString()}/33,755)</span>
+      <span>Local Crime Safety Decile</span><span>${decBadge(d.crime_decile)} (${d.crime_pct}th pct, lower=safer)</span>
+      <span>Children &amp; Young People Edu</span><span>${decBadge(d.cyp_decile)}</span>
+      <span>Health / Living Environment</span><span>${decBadge(d.health_decile)} / ${decBadge(d.env_decile)}</span>
+      <span>2 km Ring Median IMD</span><span>${d.ring_imd_med} / 10</span>
+      <span>2 km Ring Deprived Pop (Dec 1–4)</span><span style="color:${d.ring_deprived_pct>20?'#b71c1c':'#145232'}">${d.ring_deprived_pct}%</span>
+      <span>2 km Ring Median Crime Pct</span><span>${d.ring_crime_pct}</span>
+    </div>
+    <h3>Commute and surroundings</h3>
+    <div class="kv">
+      <span>Door-to-door to 2 Westminster office</span><span>${mins(d.walk_door_min)}</span>
+      <span>Source</span><span>${esc(d.commute_source)}${d.walk_stop ? ' · via ' + esc(d.walk_stop) : ''}${d.bus_legs != null ? ' · ' + d.bus_legs + ' bus legs' : ''}</span>
+      <span>Green land within 300 m of homes</span><span>${d.green ?? '—'}% (woodland ${d.wood ?? '—'}%)</span>
+      <span>Greater London</span><span>${d.london ? 'Yes' : 'No'}</span>
+    </div>
+    <h3>2025/26 DfE State Secondary Schools</h3>
+    <div class="kv">
+      <span>School Tier</span><span>${esc(d.school_tier)}</span>
+      <span>Best Same-LA Open Comp</span><span>${esc(d.best_comp_name)} (${d.best_comp_dist_km} km)</span>
+      <span>Comp Attainment 8 / Gr 5+ EnMa</span><span><b>${d.best_comp_att8}</b> / ${d.best_comp_em5}%</span>
+      <span>Nearest Open Comp</span><span>${esc(d.near_comp_name)} (Att8 ${d.near_comp_att8}, ${d.near_comp_dist_km} km)</span>
+      <span>Faith character of best comp</span><span>${esc(d.best_comp_faith || 'None')}</span>
+      <span>Best single-sex non-selective</span><span>${esc(d.best_single_sex || '—')}</span>
+      <span>Nearest Grammar School</span><span>${esc(d.near_gram_name)} (${d.near_gram_dist_km} km)</span>
+    </div>
+    <div class="actions">
+      <a class="button primary" href="${gmaps}" target="_blank" rel="noopener">Open Google Maps</a>
+      <a class="button" href="${sv}" target="_blank" rel="noopener">Street View</a>
+    </div>
+  `;
+}
+
+const COLS = [
+  ['_frontier', '★'],
+  ['place_name', 'Place'],
+  ['area', 'District, county'],
+  ['imd_decile', 'IMD'],
+  ['ring_deprived_pct', 'Ring Dep %'],
+  ['crime_pct', 'Crime Pct'],
+  ['det_med', 'Detached'],
+  ['semi_med', 'Semi'],
+  ['_comm', 'Door Min'],
+  ['green', 'Green %'],
+  ['best_comp_att8', 'Comp Att8'],
+  ['school_tier', 'Schools']
+];
+
+function drawTable(){
+  const pCol = $('propType').value;
+  const rows = [...visible].sort((a,b) => {
+    const k = sortKey === 'price' ? pCol : sortKey;
+    const x = a[k] ?? 9999999, y = b[k] ?? 9999999;
+    return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (ascending ? 1 : -1);
+  });
+  $('rows').innerHTML = rows.map(d => {
+    const isSel = selected && selected.place_name === d.place_name && selected.lad === d.lad;
+    return `<tr class="${isSel ? 'selected' : ''}">` + COLS.map(([k]) => {
+      if(k === '_frontier') return `<td>${d._frontier ? '★' : ''}</td>`;
+      if(k === 'place_name') return `<td><button data-c="${d.LSOA21CD}">${esc(d.place_name)}</button></td>`;
+      if(k === 'imd_decile') return `<td><span class="dec-pill" style="background:${IMD_COLORS[d.imd_decile]}">${d.imd_decile}</span></td>`;
+      if(k === 'det_med' || k === 'semi_med') return `<td>${money(d[k])}</td>`;
+      if(k === '_comm') return `<td>${mins(d._comm)}</td>`;
+      if(k === 'ring_deprived_pct') return `<td>${d[k]}%</td>`;
+      if(k === 'green') return `<td>${d.green ?? '—'}%</td>`;
+      if(k === 'school_tier') return `<td style="text-align:left">${esc(d.school_tier)}</td>`;
+      return `<td>${esc(d[k])}</td>`;
+    }).join('') + '</tr>';
+  }).join('');
+  $('rows').querySelectorAll('button[data-c]').forEach(btn => {
+    btn.onclick = () => {
+      const cell = BY_CODE.get(btn.dataset.c);
+      if(cell){ selectCell(cell, true); $('map').scrollIntoView({behavior:'smooth', block:'start'}); }
+    };
+  });
+}
+
+$('head').innerHTML = COLS.map(([k, lbl]) => `<th data-sort="${k}">${lbl}</th>`).join('');
+$('head').querySelectorAll('th').forEach(th => {
+  th.onclick = () => {
+    const k = th.dataset.sort;
+    ascending = sortKey === k ? !ascending : true;
+    sortKey = k;
+    drawTable();
+  };
+});
+
+['layerMode','propType','screen','schoolFilter','accessMode','cap','budget','search','noLondon','dimNonQual','showStops','showSchools'].forEach(id => {
+  $(id).addEventListener('input', update);
+  $(id).addEventListener('change', update);
+});
+$('reset').onclick = () => {
+  $('layerMode').value='imd'; $('propType').value='det_med'; $('screen').value='balanced';
+  $('schoolFilter').value='good'; $('accessMode').value='walk'; $('cap').value=90; $('noLondon').checked=false;
+  $('budget').value=650000; $('search').value=''; $('dimNonQual').checked=false;
+  $('showStops').checked=true; $('showSchools').checked=false;
+  selected = null; sortKey = 'price'; ascending = true;
+  map.setView([51.55, -0.3], 9);
+  update();
+};
+$('export').onclick = () => {
+  const keys = ['LSOA21CD','place_name','area','imd_decile','crime_pct','ring_imd_med','ring_deprived_pct','ring_crime_pct','det_med','semi_med','walk_door_min','green','school_tier','best_comp_name','best_comp_att8','best_comp_faith','best_single_sex'];
+  const csv = [keys.join(','), ...pool.map(d => keys.map(k => '"'+String(d[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'london-green-pareto.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+initMap();
+update();
+</script>
+</body>
+</html>

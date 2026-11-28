@@ -1,0 +1,15 @@
+rank,place_name,lad,score,det,det_n,semi,mins,stop,ride,imd,crime,ring_dep,green,wood,school,att8,faith,single_sex,grammar,tier,lsoa,cells,frontier
+1,Urmston West,Trafford,0.7884615384615384,525000.0,17,443000.0,37.1,Chassen Road (CSR),17.0,10,26.2,4.8,41.0,35.0,Ashton-on-Mersey School,52.6,,"Wellacre Technology Academy (Boys, 47.9)",True,Tier 1 (Grammar area),E01006203,2,True
+2,West Timperley,Trafford,0.6971153846153846,517000.0,5,495000.0,36.6,Timperley (Metrolink),21.5,10,28.2,8.7,29.0,26.0,Wellington School,55.7,,,True,Tier 1 (Grammar area),E01006096,5,True
+3,Altrincham East,Trafford,0.6298076923076923,590000.0,9,524500.0,38.4,Navigation Road (Metrolink),24.0,10,20.8,2.6,32.0,26.0,Wellington School,55.7,,,True,Tier 1 (Grammar area),E01006193,2,False
+4,Timperley North,Trafford,0.6201923076923077,815000.0,25,700000.0,37.6,Brooklands (Metrolink),19.5,10,3.1,7.3,46.0,39.0,Wellington School,55.7,,,True,Tier 1 (Grammar area),E01006101,5,False
+5,Davyhulme,Trafford,0.5576923076923077,561500.0,28,382500.0,44.1,Chassen Road (CSR),17.0,9,18.1,5.7,43.0,24.0,"St Antony's Roman Catholic School, a Voluntary Academy",44.3,Roman Catholic,"Wellacre Technology Academy (Boys, 47.9)",True,Tier 1 (Grammar area),E01006128,1,False
+6,Cheadle Hulme South East,Stockport,0.5576923076923077,625000.0,23,440000.0,37.4,Cheadle Hulme (CHU),19.0,10,6.8,16.5,37.0,31.0,Cheadle Hulme High School,59.3,,,False,Tier 1 (Elite Comp),E01005796,2,True
+7,Poynton West,Cheshire East,0.5384615384615384,477500.0,8,350000.0,43.9,Poynton (PYT),22.5,9,26.1,6.9,57.0,26.0,Poynton High School,54.4,,,False,Tier 2 (Strong Comp),E01018665,1,False
+8,Sale Central,Trafford,0.5240384615384616,750000.0,6,805000.0,34.8,Sale (Metrolink),18.0,10,9.6,15.7,23.0,18.0,Wellington School,55.7,,,True,Tier 1 (Grammar area),E01006162,1,True
+9,Timperley South,Trafford,0.5,702500.0,30,527000.0,42.6,Navigation Road (Metrolink),24.0,10,13.8,5.6,34.0,25.0,Wellington School,55.7,,,True,Tier 1 (Grammar area),E01006191,2,False
+10,Ashton upon Mersey South,Trafford,0.5,807500.0,16,565000.0,42.2,Brooklands (Metrolink),19.5,10,7.6,8.7,37.0,28.0,Wellington School,55.7,,,True,Tier 1 (Grammar area),E01006151,1,False
+11,Cheadle Hulme West,Stockport,0.485576923076923,640000.0,15,437500.0,39.9,Cheadle Hulme (CHU),19.0,10,22.7,5.2,41.0,35.0,Cheadle Hulme High School,59.3,,,False,Tier 1 (Elite Comp),E01005788,1,False
+12,Sale North,Trafford,0.3990384615384615,655000.0,5,559750.0,43.2,Sale (Metrolink),18.0,10,2.8,17.8,25.0,18.0,Ashton-on-Mersey School,52.6,,"Flixton Girls School (Girls, 46.9)",True,Tier 1 (Grammar area),E01006147,1,False
+13,Bramhall North West,Stockport,0.375,741250.0,28,425000.0,44.6,Bramhall (BML),19.5,10,4.3,0.0,51.0,43.0,Cheadle Hulme High School,59.3,,,False,Tier 1 (Elite Comp),E01005930,1,False
+14,Bramhall South & Woodford,Stockport,0.2355769230769231,850000.0,15,550320.0,44.0,Bramhall (BML),19.5,9,39.9,0.0,32.0,20.0,Cheadle Hulme High School,59.3,,,False,Tier 1 (Elite Comp),E01005925,1,False
